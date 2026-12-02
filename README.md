@@ -1,57 +1,33 @@
-# RAG-system environment
+# RAG-system
 
-This repo is prepped with the minimum pieces for a local RAG playground and a Colab notebook ready to run a simple RAG flow.
+PDFを取得して分割し、埋め込み検索で関連箇所を探して回答するRAGの学習用デモです。中心となる実装は `colab_rag_demo.ipynb` です。
 
-- Python 3.11 (Homebrew) is installed at `/opt/homebrew/bin/python3.11`.
-- Virtual environment: `.venv` created with Python 3.11.
-- Dependencies: `pip install -r requirements.txt` already run inside `.venv`.
-- Secrets: use `.env` (see `.env.example`) for `OPENAI_API_KEY`.
+## 構成
 
-## Quick start
+- `colab_rag_demo.ipynb`: PDFの取得、分割、埋め込み、FAISS検索、回答生成
+- `query_list.csv`: デモ用の質問
+- `requirements.txt`: ローカル環境の依存パッケージ
+- `.env.example`: APIキー設定の雛形
 
-1) Activate the venv: `source .venv/bin/activate`
-2) Copy env template: `cp .env.example .env` and set `OPENAI_API_KEY`.
-3) Reinstall (if needed): `pip install -r requirements.txt`
-4) Verify imports:
-   ```bash
-   python - <<'PY'
-   import sys
-   import chromadb, faiss, pypdf
-   import tiktoken
-   import openai
+## 実行方法
 
-   print("Python:", sys.version.split()[0])
-   print("chromadb:", chromadb.__version__)
-   print("faiss:", faiss.__version__)
-   print("pypdf:", pypdf.__version__)
-   print("openai:", openai.__version__)
-   PY
-   ```
+1. Google Colabで `colab_rag_demo.ipynb` を開き、セルを順番に実行します。
+2. ノートブックの設定セルで対象PDFのURLを確認し、必要に応じて公開可能な資料へ差し替えます。
+3. 実行時に `OPENAI_API_KEY` を設定します。キーをノートブックやGitへ保存しないでください。
+4. `query_list.csv` の質問を使い、検索結果と回答を確認します。
 
-## Colab notebook (ready-to-run)
+ローカルで依存パッケージを準備する場合:
 
-- Open `colab_rag_demo.ipynb` in Google Colab.
-- Run the first cell to install deps.
-- Set `OPENAI_API_KEY` when prompted (or pre-set as an env var in the Colab runtime).
-- The notebook will:
-  - Download 3 sample PDFs from the URLs defined in the config cell.
-  - Load and chunk them with `PyPDFLoader` + `RecursiveCharacterTextSplitter`.
-  - Create embeddings with `OpenAIEmbeddings` and build a FAISS vector store.
-  - Read queries from `query_list.csv` and answer them via `ChatOpenAI(model='gpt-3.5-turbo')`.
+```bash
+python3.11 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
 
-You can swap the PDF URLs or the query CSV as needed; everything else will run as-is once the API key is provided.
+## 処理の流れ
 
-## What is installed
+```text
+公開PDF → テキスト抽出 → チャンク分割 → 埋め込み → FAISS検索 → LLM回答
+```
 
-- `openai`: API client for chat and embeddings.
-- `chromadb`: local vector DB (persist to disk via `CHROMA_PERSIST_DIR`).
-- `faiss-cpu`: optional in-memory vector index.
-- `tiktoken`: tokenizer for OpenAI models.
-- `pypdf`: PDF loader; text files need no extra deps.
-- `python-dotenv`: load `.env` during development.
-
-## Notes
-
-- If you prefer local embeddings, install extras: `pip install "sentence-transformers>=3.0.0"`.
-- Keep `.venv` out of Git; `.gitignore` already covers it.
-- Python 3.13 is also present on this machine, but the project uses Python 3.11 for dependency compatibility.
+これは学習用デモです。回答の正確性、引用の妥当性、外部PDFの利用条件を利用者が確認してください。外部APIの利用料金が発生する場合があります。
